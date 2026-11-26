@@ -84,3 +84,54 @@ $$ h_1 = x_1w_{11} + x_2w_{21} + b_1 $$
   - 단, 각 행렬의 차원이 일치해야한다.
 
 $$ \bold h = \bold x\bold W + \bold b $$
+
+- 다수의 샘플 데이터(미니배치, minibatch)를 한번에 연산하는 경우에는 행렬 $ \bold x $의 행에 각 샘플 데이터를 하나씩 저장한다.
+
+```python
+# 1. 두 개의 샘플 데이터(미니배치)의 연산 식
+import numpy as np
+
+W1 = np.random.randn(2, 4)  # 가중치
+b1 = np.random.randn(4)     # 편향
+x = np.random.randn(10, 2)  # 입력, 10개의 샘플 데이터. x[0]은 0번째, x[1]은 첫 번째 샘플 데이터이다.
+h = np.matmul(x, W1) + b1
+```
+
+- 완전연결계층에 의한 변환은 선형 변환이기 때문에 비선형 효과를 부여하기 위해 <strong>활성화 함수</strong>를 적용한다.
+  - 여기서는 시그모이드 함수(sigmoid function)를 사용힌디.
+  - 시그모이드 함수는 0에서 1사이의 실수를 출력한다.
+
+$$ \sigma(x)= \frac{1}{1+\exp(-x)}$$
+
+```python
+# 2. 시그모이드 함수
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+```
+
+- 활성화 함수의 출력은 또 다른 완전연결계층에 다시 통과시켜 변환한다.
+
+```python
+# 3. 전체 통합 코드
+import numpy as np
+
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+x = np.random.randn(10, 2)
+W1 = np.random.randn(2, 4)
+b1 = np.random.randn(4)
+W2 = np.random.randn(4, 3)
+b2 = np.random.randn(3)
+
+h = np.matmul(x, W1) + b1
+a = sigmoid(h)
+s = np.matmul(1, W2) + b2
+```
+
+- 출력한 차원은 각각 클래스로 분류할 수 있다.
+  - 각 차원은 해당 클래스에 대응하는 점수(score)가 된다.
+  - 점수란 확률이 되기 전의 값이다. 소프트맥스 함수(softmax function)에 입력하면 확률을 얻을 수 있다.
+
+## 2-2. 계층으로 클래스화 및 순전파 구현
+- 
