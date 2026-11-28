@@ -177,4 +177,64 @@ $$L=-\frac{1}{N}\sum_n \sum_kt_{nk}\log y_{nk}$$
 <br>
 
 ## 3-2. 미분과 기울기
-- 
+- 산경망 학습의 목표는 손실을 최소화하는 매개변수를 찾는 것이며 이때 중요한 것들이 <strong>미분</strong>과 <strong>기울기</strong>이다.
+- 어떤 함수 $y=f(x)$가 있을 때 $x$에 관한 $y$의 미분은 $\frac{dy}{dx}$라고 쓴다.
+  - 이는 분모의 $x$값을 조금 변화(극한까지)시켰을 때 $y$값이 얼마나 변하는가의 <strong>변화의 정도</strong>를 나타낸다.
+- 여러 개의 변수가 있어도 미분이 가능하다. 스칼라 $L$과 $x$가 벡터인 함수 $L=f(x)$에서 $x_i$번째 원소에 대한 미분은 $\frac{\partial L}{\partial x_i}$로 쓸 수 있다. 벡터 $x$에 대한 미분을 식으로 나타내는 다음과 같다.
+
+$$\frac{\partial L}{\partial x}=\left(\frac{\partial L}{\partial x_1}, \frac{\partial L}{\partial x_2},...,\frac{\partial L}{\partial x_n} \right)$$
+
+- 위와 같이 벡터의 각 원소에 대한 미분을 정리한 것을 기울기(gradient)라고 한다.
+- $m \times n$인 행렬 $\bold W$로 된 함수 $L=g(\bold W)$의 기울기는 다음과 같이 나타낼 수 있다.
+  - 이때 $\bold W$와 $\frac{\partial L}{\partial \bold W}$의 형상은 동일하다.
+  - 형상이 같다는 특징은 매개변수 갱신과 연쇄 법칙을 쉽게 구현할 수 있게 해준다.
+- 수학에서의 기울기는 벡터에 대한 미분으로 한정되지만, 딥러닝에서는 행렬과 텐서에 대해서도 미분을 정의하고 기울기라고 부른다.
+
+$$\frac{\partial L}{\partial \bold W}=\begin{pmatrix}
+\frac{\partial L}{\partial W_{11}} & \dots & \frac{\partial L}{\partial W_{1n}} \\
+ \vdots & \ddots & \\
+ \frac{\partial L}{\partial W_{m1}} & & \frac{\partial L}{\partial W_{mn}}
+\end{pmatrix} $$
+
+<br>
+
+## 3-3. 연쇄 법칙
+- 신경망의 각 매개변수에 대한 손실의 기울기는 <strong>오차역전파법(back-propagation)</strong>을 통해 구할 수 있다.
+- 오차역전파법을 이해하는 것의 핵심은 연쇄 법칙(chain rule)에 있다.
+  - 예를 들어 함수 $y=f(x)$와 $z=g(y)$가 있다면 $z=g(f(x))$가 된다.
+  - 따라서 최종 출력 $z$는 두 함수룰 조합해 계산이 가능하다.
+- 함성함수의 미분($x$에 대한 $z$의 미분)은 다음 식과 같다.
+
+$$\frac{\partial z}{\partial x}=\frac{\partial z}{\partial y}\frac{\partial y}{\partial x}$$
+
+- 결론은 아무리 많은 함수를 연결하더라도 연쇄 법칙을 통해 <strong>국소적인 미분</strong>을 계산할 수 있다.
+- 신경망은 <strong>여러 함수가 연결</strong>된 것이라 생각할 수 있으며 오차역전파법은 이 여러 함수에 대해 <strong>연쇄 법칙을 통해 기울기</strong>를 구하는 법이다.
+
+<br>
+
+## 3-4. 계산 그래프
+- <strong>계산 그래프</strong>는 노드와 화살표로 계산 과정을 시각적으로 보여준다.
+- 마찬가지로 역전파는 연쇄 법칙을 활용하여 계산 그래프를 역으로 따라가며 수행된다.
+- 값이 여러 개인 경우의 텐서나 행렬은 <strong>원소별로 독립적으로 연산을 수행</strong>한다.
+- <strong>덧셈 노드</strong>는 상류로부터 받은 값에 <strong>1을 곱하여 하류</strong>로 기울기를 전파한다.
+
+### 3-4-1. 곱셈 노드
+- 곱셈 노드는 상류로부터 받은 기울기에 순전파 시의 <strong>입력을 서로 바꾼 값</strong>을 곱한다.
+  - 입력이 세 개 이상이면 자기 자신을 제외한 나머지 입력을 모두 곱한다.
+
+### 3-4-2. 분기 노드
+- 분기 노드는 분기가 될 때 값이 복제가 되기 때문에 <strong>복제 노드</strong>라고도 할 수 있다.
+- 역전파는 상류에서 온 <strong>기울기들의 합</strong>이 된다.
+
+### 3-4-3. Repeat 노드
+- 세 개 이상으로 분기하는 노드를 일반화하면 $N$개로 분기가 되며 이를 <strong>Repeat 노드</strong>라 한다.
+
+```python
+# 1. 길이가 D인 배열을 N개로 복제하는 Repeat node
+import numpy as np
+D, N = 8, 7
+x = np.random.randn(1, D)    # 입력 (np.repeat 메서드로 복제 수행)
+y = np.repeat(x, Nm axis=0)  # 순전파
+dy = np.random.randn(N, D)   # 무작위 기울기
+dx = np.sum(dy, axis=0, keepdims = True)  # 역전파
+```
