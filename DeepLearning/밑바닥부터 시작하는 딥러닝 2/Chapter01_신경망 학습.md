@@ -236,5 +236,98 @@ D, N = 8, 7
 x = np.random.randn(1, D)    # 입력 (np.repeat 메서드로 복제 수행)
 y = np.repeat(x, Nm axis=0)  # 순전파
 dy = np.random.randn(N, D)   # 무작위 기울기
-dx = np.sum(dy, axis=0, keepdims = True)  # 역전파
+dx = np.sum(dy, axis=0, keepdims = True)  # 역전파 연산을 위해 모두 더함.
 ```
+
+### 3-4-4. Sum 노드
+- Sum 노드의 역전파는 상류로부터의 기울기를 모든 노드에 분배가 된다.
+- Sum 노드의 순선파가 Repeat 노드의 역전파, Sum 노드의 역전파가 Repeat 노드의 순전파이다.
+
+```python
+# 1. 덧셈 노드.
+import numpy as np
+D, N = 8, 7
+x = np.random.randn(N, N)   # 입력
+y = np.sum(x, axis=0, keepdims=True)   # 순전파
+
+dy = np.random.randn(1, D)   # 무작위 기울기
+dx = np.repeat(dy, N, axis=0)   # 역전파
+```
+
+### 3-4-5. MatMul 노드
+- MatMul 노드는 행렬의 곱셈 노드를 의미한다.
+- $\bold y=\bold x \bold W$를 통해 행렬의 미분을 설명한다.
+  - $\bold x$: $1 \times D$ 형상
+  - $\bold W$: $D \times H$ 형상
+  - $\bold y$: $1 \times H$ 형상
+- $\bold x$의 $i$번째 우너소에 대한 미분은 다음 식이 된다.
+
+$$\frac{\partial L}{\partial x_i}=\sum_j\frac{\partial L}{\partial y_i}\frac{\partial y_i}{\partial x_i}$$
+
+- $\frac{\partial y_j}{\partial x_i}=W_{ij}$가 성립하기 때문에 다음과 같이 정리할 수 있다.
+
+$$\frac{\partial L}{\partial x_i}=\sum_j\frac{\partial L}{\partial y_i}\frac{\partial y_i}{\partial x_i}=\sum\frac{\partial L}{\partial y_j}W_{ij}$$
+
+- 결국 $\sum_j$를 정리하면 다음과 같이 내적으로 표현할 수 있다.
+
+$$\frac{\partial L}{\partial x}=\frac{\partial L}{\partial y}W^T$$
+
+- 결과적으로 곱셈의 역전파가 순전파 시의 입력을 서로 바꾼 값을 활용하는 것과 같이 행렬도 <strong>순전파 시의 입력을 서로 배꾼 행렬</strong>을 이용한다.
+  - 관련 구현은 common/layers.py에 구현되어 있다.
+- <strong>'[...]'</strong> 방식은 메모리의 위치가 변하지 않기 때문에 <strong>깊은 복사 방식</strong>이다. 반면 <strong>'='</strong>을 사용하는 방식은 메모리의 위치를 변화하기 때문에 <strong>얕은 복사</strong>이다.
+
+<br>
+
+## 3-5. 기울기 도출과 역전파 구현
+### 3-5-1. Sigmoid 계층
+- 시그모이드 함수를 수식으로 쓰면 $y=\frac{1}{1+\exp(-x)}$이고 미분은 $\frac{\partial y}{\partial x}=y(1-y)$가 된다.
+  - 역전파에서도 미분결과인 $y(1-y)$를 곱한다.
+  - 구현 코드는 common/layers.py에 있다.
+
+### 3-5-2. Affine 게층
+- Affine 계층의 순전파는 $\text {y=np.matmul(x, W) + b}$로 구현할 수 있다.
+  - 편향을 더할 때에는 넘파이 브로드캐스트를 사용한다.
+  - MatMul 노드로 행렬을 곱하고, Repeat 노드로 복제 후 더한다.
+  - 구현은 common/layers.py에 있다.
+
+### 3-5-3. Softmax with Loss 계층
+- 소프트맥스 함수와 교차 엔트로피 오차는 Softmax with Loss라는 하나의 계층으로 구현한다.
+- 소프트맥스 계층은 Softmax로, 교차 엔트로피 오차는 Cross Entropy Error 계층으로 표기한다.
+  - Softmax 계층은 입력 $(a_1, a_2, a_3)$를 정규화하여 $(y_1,y_2,y_3)$를 출력한다.
+- 소프트맥스 계층의 역전파는 $(y_1-t_1,y_2-t_2,y_3-t_3)$을 받고 이 데이터로부터 손실 $L$을 구해 출력한다.
+  - 소프트맥스 계층의 출력은 $(y_1,y_2,y_3)$이고 $(t_1,t_2,t_3)$은 정답 레이블로 이 둘의 차이가 된다.
+  - 즉 결과적으로 <strong>정답과 출력의 차이</strong>가 역전파의 시작이 되는 것이다.
+  - 구현 코드는 common/layers.py에 있다.
+
+<br>
+
+## 3-6. 가중치 갱신
+- 오차역전파법으로 기울기를 구한 뒤에는 기울기를 사용해 <strong>신경망의 매개변수를 갱신</strong>한다.
+- 신경망 
+  1. 미니 배치
+     - 훈련 데이터 중에서 무작위로 다수의 데이터를 추출한다.
+  2. 기울기 계산
+     - 오차역전파법으로 각 가중치 매개변수에 대한 손실 함수의 기울기를 구한다.
+  3. 매개변수 갱신
+     - 기울기를 사용하여 가중치 매개변수를 갱신한다.
+  4. 반복
+     - 1 ~ 3 단계를 필요한 만큼 반복한다.
+- 기울기는 현재의 가중치 매개변수에서 <strong>손실을 가장 크게 하는 방향</strong>을 가리킨다.
+  - 따라서 갱신을 하면 해당 기울기와 <strong>반대 방향</strong>으로 갱신하여 손실을 줄인다.
+  - 이와 같은 방법을 <strong>경사하강법(Gradient Descent)</strong>이라 한다.
+- 가중치 갱신 기법의 종류는 다양하다.
+  - 도서에서는 가장 단순한 방법인 확률적경사하강법(Stochastic Gradient Desscent, SGD)를 사용한다.
+    - 확률적이라는 의미는 무작위로 선택된 데이터에 대한 기울이를 이용함을 의미한다.
+  - 확률적경사하강법은 기울기 방향으로 일정한 거리만큼 갱신을 하는 것으로 식은 다음과 같다.
+    - $\bold W$: 가중치 매개변수
+    - $\frac{\partial L}{\partial \bold W}$: $\bold W$에 대한 손실 함수의 기울기.
+    - $\eta$: 학습률(learning rate)을 나타내며 실제로 0.01 혹은 0.001과 같은 값을 미리 정해 사용한다.
+- 코드는 common/optimizer.py에 있다.
+
+$$\bold W \leftarrow W-\eta \frac{\partial L}{\partial \bold W}$$
+
+<br><br>
+
+# 4. 신경망으로 문제를 풀다
+## 4-1. 스파이럴 데이터셋
+- ch01/show_spiral_dataset.py의 실습코드 확인.
