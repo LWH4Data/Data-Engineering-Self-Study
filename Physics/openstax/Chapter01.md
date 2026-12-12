@@ -40,3 +40,6 @@
 ### MODELS, THEORIES, AND LAWS
 - Models, theories, and laws are used to help scientiests analyze the data <strong>they already collected</strong>.
 - Often after a model, theory, or law has been developed, it points scientists toward <strong>new discoveries</strong> they would not otherwise have made.
+
+### THE SCIENTIFIC METHOD
+- 
