@@ -24,3 +24,13 @@
 7. Tactical 하게 개발하는 AI에게 Stratgic 하게 하기 위해 정보를 전달하는데 어려움을 느낌.
 - 기존 코드베이스와 설계에 관한 정보를 전달해야하는 데 얼마나 어떻게가 문제임.
 - Codex는 특히 내가 메모리 컨트롤이 안돼서 더 어렵다고 느껴짐.
+
+8. A developer working in a particular module must understand the interface and implementation of that module, plus the interfaces of any other modules invoked by the given module. A developer should not need to understand the implementations of modules other than the one he or she is working in.
+- 위 문장을 기준으로 AI가 작업할 때 설계를 하도록 할 수 있을 듯하다.
+
+9. AI에게 informal한 정보를 어떻게 넘길 것인가.
+- 도서에서는 주석을 활용하지만 이건 코딩에 있어서 좋지 못하다는 걸 이미 체감함.
+- 코드 만으로 해결 가능하게 해야할 거 같음. 적어도 코드와 동기화되어 관리되는 무언가.
+
+00. Red Flags
+- Shallow Modules
