@@ -32,5 +32,10 @@
 - 도서에서는 주석을 활용하지만 이건 코딩에 있어서 좋지 못하다는 걸 이미 체감함.
 - 코드 만으로 해결 가능하게 해야할 거 같음. 적어도 코드와 동기화되어 관리되는 무언가.
 
-00. Red Flags
+99. Red Flags
 - Shallow Modules
+- Information Leakage
+- Temproal Decomposition
+  - When designing modules, focus on the knowledge that's <strong>needed to perform</strong> each task, not the order in which tasks occur.
+- Overexposure
+  - If the API for a commonly used feature forces users to learn about other features that are rarely used, this increases the cognitive load on users who don't need the rarely used features.
