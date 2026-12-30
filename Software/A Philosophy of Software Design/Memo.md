@@ -44,6 +44,9 @@
 - 이게 가장 어려운 거 같은데 tactical하게 코드를 작성하는 AI 특성상 이런 모습이 자주 나오는 것? 처럼 보임
 - The best way to do this it by designing the normal case in a way that automatically handles the edge conditions without any extra code.
 
+13. 각 모듈의 호출 횟수를 기반으로 최적화
+- 이미 하고 있나?
+
 99. Red Flags
 - Shallow Modules
 - Information Leakage
@@ -51,3 +54,5 @@
   - When designing modules, focus on the knowledge that's <strong>needed to perform</strong> each task, not the order in which tasks occur.
 - Overexposure
   - If the API for a commonly used feature forces users to learn about other features that are rarely used, this increases the cognitive load on users who don't need the rarely used features.
+- Pass-Through Method
+  - A pass-Through method is one that does nothing except pass its arguments to another method, usually with the same API as the pass-through method. This typically indicates that there is not a clean division of responsibility between the classes.
