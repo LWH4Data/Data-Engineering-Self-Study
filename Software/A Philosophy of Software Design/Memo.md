@@ -20,6 +20,7 @@
 
 6. 10~20%를 design에 쓰라는 내용이 나온다.
 - 이걸 스킬에 적용할 수 있을까?
+- 토큰의 20%를 설계에?
 
 7. Tactical 하게 개발하는 AI에게 Stratgic 하게 하기 위해 정보를 전달하는데 어려움을 느낌.
 - 기존 코드베이스와 설계에 관한 정보를 전달해야하는 데 얼마나 어떻게가 문제임.
@@ -31,6 +32,17 @@
 9. AI에게 informal한 정보를 어떻게 넘길 것인가.
 - 도서에서는 주석을 활용하지만 이건 코딩에 있어서 좋지 못하다는 걸 이미 체감함.
 - 코드 만으로 해결 가능하게 해야할 거 같음. 적어도 코드와 동기화되어 관리되는 무언가.
+
+10. 큰 범위에서 general 하게 작성하고 필요할 때이 general한 것을 special하게 상속하던가해서 사용하면됨.
+- 보통 특별한 상황을 고려하고 만들기 시작하면 오히려 복잡함.
+- 그리고 이 경우 추후 다른 상황을 위한 걸 다시 만들어야 함.
+
+11. 어디까지의 예외를 잡아야하는가?
+- 지금 현 상황에 필요로하는 정도로만 잡으라는 조건이 예외에도 해당하는지는 좀 살펴볼 필요가 있음.
+
+12. if 문으로 예외 처리하는걸 기본으로 하지 않기
+- 이게 가장 어려운 거 같은데 tactical하게 코드를 작성하는 AI 특성상 이런 모습이 자주 나오는 것? 처럼 보임
+- The best way to do this it by designing the normal case in a way that automatically handles the edge conditions without any extra code.
 
 99. Red Flags
 - Shallow Modules
