@@ -56,3 +56,11 @@
   - If the API for a commonly used feature forces users to learn about other features that are rarely used, this increases the cognitive load on users who don't need the rarely used features.
 - Pass-Through Method
   - A pass-Through method is one that does nothing except pass its arguments to another method, usually with the same API as the pass-through method. This typically indicates that there is not a clean division of responsibility between the classes.
+- Repetition
+  - If the same piece of code (or code that is almost the same) appears over and over again, that's red flag that you haven't found the right abstractions.
+- Special-General Mixture
+  - This red flag occurs when a general-purpose mechanism also contains code specialized for a particular use of that mechanism. This makes the mechanism more complicated and creates information leakage between the mechanism and the particular use case: future modifications to the use case are likely to require changes to the underlying mechanism as well.
+- Conjoined Methods
+  - It should be possible to under stand method independently. If you can't understand the implementation of one method without also understanding the implementation of another, that's a red flag. This red flag can occur in other contexts as well: if two pieces of code are physically separated, but each can only be understood by looking at the other, that is a red flag.
+
+  
