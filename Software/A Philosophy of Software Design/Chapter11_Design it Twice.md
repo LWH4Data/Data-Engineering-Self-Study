@@ -1,0 +1,14 @@
+- You'll end up with a much better result if you consider multiple options for each major design decision: <strong>design it twice</strong>.
+- You don't need to pin down every feature of each alternative; it's sufficient at this point to sketch out a few of the most important methods.
+- Try to pick approaches that are radically different from each other; you'll learn more that way.
+- After you have roughed out the designs for the alternatives, make a list of the pros and cons of each one.
+  - The most important consideration for an interface is ease of use for higher level software.
+  - The best choice may be one of the alternatives, or you may discover that you can combine features of multiple alternatives into a new design that is better than any of the original choices.
+- Sometimes none of alternatives is particularly attractive; when this happens, see if you can come up with additional schemes.
+- The design-it-twice principle can be applied at many levels in a system.
+  - For a module, you can use this approach first to pick the interface.
+  - Then you can apply it again when you are designing the implementation.
+- Designing it twice does not need to take a lot of extra time.
+- Everyone reaches a point where your first ideas are no longer good enough.
+  - If you want to get really great results, you have to consider a second possibility, or perhaps a third, no matter how smart you are.
+- The design-it-twice approach not only improves your designs, but it also improves your design skills.

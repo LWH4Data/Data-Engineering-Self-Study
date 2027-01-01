@@ -47,6 +47,8 @@
 13. 각 모듈의 호출 횟수를 기반으로 최적화
 - 이미 하고 있나?
 
+14. Chapter 11에 Design에 대한 순서가 대략 나와 있다.
+
 99. Red Flags
 - Shallow Modules
 - Information Leakage
